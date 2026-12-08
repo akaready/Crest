@@ -86,11 +86,11 @@ struct SidebarChrome<LibraryButton: View>: View {
                 pages: pages, browser: context.browser, showHistory: context.chromeActions.presentHistory),
             capabilities: context.capabilities,
             besideWindowControls: true,
-            accessories: BrowserSidebarNavigationStripAccessories(
-                leading: leadingControlCount > 0, leadingCount: max(1, leadingControlCount), trailing: false),
-            leadingAccessory: {
+            accessories: BrowserSidebarNavigationStripAccessories(leadingCount: leadingControlCount, trailing: false),
+            leadingAccessory: { shown in
+                // The toggle folds away first, then the Library button.
                 HStack(spacing: context.capabilities.navigationControlMetrics.controlSpacing) {
-                    if showsSidebarButton { sidebarToggle }
+                    if showsSidebarButton, shown == leadingControlCount { sidebarToggle }
                     if showsLibraryButton { libraryButton }
                 }
             }
@@ -178,10 +178,11 @@ struct SidebarChrome<LibraryButton: View>: View {
         let metrics = context.capabilities.navigationControlMetrics
         return HStack(spacing: metrics.controlSpacing) {
             if isDocked, showsSidebarButton { sidebarToggle }
-            if isDocked, showsLibraryButton { libraryButton }
+            if showsLibraryButton { libraryButton }
             Spacer(minLength: 0)
         }
-        .padding(.leading, metrics.leadingAccessoryStart(besideWindowControls: !sidebarOnRight))
+        // A floating card has no window buttons beside its strip.
+        .padding(.leading, metrics.leadingAccessoryStart(besideWindowControls: isDocked && !sidebarOnRight))
         .labelStyle(.iconOnly)
         .buttonStyle(CrestChromeButtonStyle(controlSize: metrics.controlSize))
         .padding(.trailing, metrics.trailingInset)
