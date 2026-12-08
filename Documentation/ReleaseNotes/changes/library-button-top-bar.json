@@ -23,14 +23,6 @@
       "platforms": [
         "mac"
       ]
-    },
-    {
-      "id": "sidebar-toggle-centered-on-window-buttons",
-      "category": "fixed",
-      "message": "The sidebar toggle and the navigation buttons beside it line up with the center of the window's close, minimize and zoom buttons.",
-      "platforms": [
-        "mac"
-      ]
     }
   ]
 }
