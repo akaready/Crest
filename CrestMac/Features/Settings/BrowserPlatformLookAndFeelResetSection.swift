@@ -3,7 +3,8 @@ import SwiftUI
 /// The desktop's Reset All: the shared choices, plus Space page motion, the
 /// sidebar's hover area, hover delay and slide time, whether it shows over a
 /// full-screen page or after a Space shortcut, where the Library button
-/// stands and whether the sidebar button shows, and the Dock icon, the custom
+/// stands, what it opens and whether the sidebar button shows, and the Dock
+/// icon, the custom
 /// icon's colors and the icons' appearance.
 struct BrowserPlatformLookAndFeelResetSection: View {
 
@@ -22,6 +23,7 @@ struct BrowserPlatformLookAndFeelResetSection: View {
             BrowserDeviceAppearanceStore.shared.libraryButtonLocation =
                 BrowserLookAndFeelDefaults.libraryButtonLocation
             BrowserDeviceAppearanceStore.shared.showsSidebarButton = BrowserLookAndFeelDefaults.showsSidebarButton
+            BrowserDeviceAppearanceStore.shared.libraryButtonOpens = BrowserLookAndFeelDefaults.libraryButtonOpens
             BrowserMacDockTile.shared.resetIcon()
             BrowserMacDockTile.shared.keep(.standard)
         }

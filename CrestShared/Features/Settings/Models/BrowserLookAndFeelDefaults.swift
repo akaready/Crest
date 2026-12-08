@@ -14,6 +14,8 @@ enum BrowserLookAndFeelDefaults {
     static let addressBarPlacement = BrowserAddressBarPlacement.standard
     static let libraryButtonLocation = BrowserLibraryButtonLocation.standard
     static let showsSidebarButton = true
+    /// The Library button opens the Library itself, listing everything.
+    static let libraryButtonOpens = BrowserUtilitySurface.library
     static let surfaceMaterial = CrestSurfaceMaterial.standard
     static let surfaceTone = CrestSurfaceTone.standard
     static let cornerRadius: Double = 10
