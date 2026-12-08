@@ -11,7 +11,7 @@ import SwiftUI
 /// Either way the strip holds the sidebar toggle just beside the window's
 /// buttons. The toggle is the first thing a narrow sidebar gives up, so it
 /// never takes room from navigation.
-struct SidebarChrome: View {
+struct SidebarChrome<LibraryButton: View>: View {
     let context: BrowserSidebarContext
     let pages: BrowserPagePool
     let address: Binding<String>
@@ -23,6 +23,9 @@ struct SidebarChrome: View {
     let commandPaletteHandoff: BrowserCommandPaletteHandoff
     let sidebarToggleAction: BrowserSidebarToggleAction
     let toggleSidebar: () -> Void
+    /// The Library button, which the strip holds after the sidebar toggle
+    /// while the device keeps it in the top bar.
+    let libraryButton: LibraryButton
     /// Whether the sidebar is docked, where its strip lies under the window's
     /// buttons, rather than floating below the page cards' bars.
     var isDocked = true
@@ -83,8 +86,14 @@ struct SidebarChrome: View {
             port: BrowserSidebarNavigationPort(
                 pages: pages, browser: context.browser, showHistory: context.chromeActions.presentHistory),
             capabilities: context.capabilities,
-            accessories: BrowserSidebarNavigationStripAccessories(leading: true, trailing: false),
-            leadingAccessory: { sidebarToggle }
+            accessories: BrowserSidebarNavigationStripAccessories(
+                leading: true, leadingCount: showsLibraryButton ? 2 : 1, trailing: false),
+            leadingAccessory: {
+                HStack(spacing: context.capabilities.navigationControlMetrics.controlSpacing) {
+                    sidebarToggle
+                    if showsLibraryButton { libraryButton }
+                }
+            }
         )
         .offset(y: windowControlsOffset)
         .background {
@@ -168,13 +177,12 @@ struct SidebarChrome: View {
     /// the toggle beside them, while the sidebar is docked.
     private func accessoryStrip(sidebarOnRight: Bool) -> some View {
         let metrics = context.capabilities.navigationControlMetrics
-        return HStack(spacing: 0) {
-            if isDocked {
-                sidebarToggle
-                    .padding(.leading, metrics.leadingAccessoryStart(besideWindowControls: !sidebarOnRight))
-            }
+        return HStack(spacing: metrics.controlSpacing) {
+            if isDocked { sidebarToggle }
+            if showsLibraryButton { libraryButton }
             Spacer(minLength: 0)
         }
+        .padding(.leading, metrics.leadingAccessoryStart(besideWindowControls: !sidebarOnRight))
         .labelStyle(.iconOnly)
         .buttonStyle(CrestChromeButtonStyle(controlSize: metrics.controlSize))
         .padding(.trailing, metrics.trailingInset)
@@ -182,6 +190,11 @@ struct SidebarChrome: View {
         .frame(height: BrowserChromeLayout.sidebarTitlebarHeight)
         .background { BrowserWindowTitleBarSurface() }
         .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
+    }
+
+    /// Whether the device keeps the Library button in the top bar.
+    private var showsLibraryButton: Bool {
+        appearance.libraryButtonLocation == .topBar
     }
 
     /// Hides the sidebar, or docks one floating over the page.

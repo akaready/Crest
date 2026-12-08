@@ -212,8 +212,9 @@ struct BrowserSidebarNavigationControlMetrics: Equatable, Sendable {
         let lead: CGFloat
         if accessories.leading {
             lead =
-                leadingAccessoryStart(besideWindowControls: clearance != nil) + controlSize.width
-                + leadingSpacerMinimum
+                leadingAccessoryStart(besideWindowControls: clearance != nil)
+                + controlSize.width * CGFloat(accessories.leadingCount)
+                + controlSpacing * CGFloat(accessories.leadingCount - 1) + leadingSpacerMinimum
         } else {
             lead = clearance ?? leadingInset + leadingSpacerMinimum
         }
@@ -258,6 +259,9 @@ struct BrowserSidebarNavigationStripAccessories: Equatable, Sendable {
     /// A control beside the window's own, such as the sidebar toggle, which
     /// the strip gives up before narrowing anything else.
     let leading: Bool
+    /// How many controls the leading accessory holds side by side, such as the
+    /// sidebar toggle with the Library button after it.
+    var leadingCount = 1
     /// A control after reload, which stays at every width.
     let trailing: Bool
 }

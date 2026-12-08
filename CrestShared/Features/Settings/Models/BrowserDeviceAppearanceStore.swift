@@ -235,6 +235,7 @@ final class BrowserDeviceAppearanceStore {
     static let shortcutRevealKey = "crest.appearance.sidebar-space-shortcut-reveal"
     /// Where the Library's layout was kept before the core kept it.
     static let legacyLibraryLayoutKey = "crest.library.layout"
+    static let libraryButtonLocationKey = "crest.appearance.library-button-location"
     static let maximumCornerRadius: Double = 40
     /// How long the choices stay still before the store writes them out.
     static let settleDelay = Duration.milliseconds(300)
@@ -289,6 +290,11 @@ final class BrowserDeviceAppearanceStore {
     /// Only the Mac offers the choice.
     var addressBarPlacement: BrowserAddressBarPlacement {
         didSet { saveSoon() }
+    }
+    /// Where the sidebar shows the Library button. Kept in this device's
+    /// defaults alone, as soon as it changes.
+    var libraryButtonLocation: BrowserLibraryButtonLocation {
+        didSet { write(libraryButtonLocation.name, forKey: Self.libraryButtonLocationKey, in: chrome) }
     }
     /// How wide, in points, the strip along the window's edge is that shows a
     /// hidden sidebar when the pointer rests on it. Only the Mac has one.
@@ -493,6 +499,9 @@ final class BrowserDeviceAppearanceStore {
             BrowserAddressBarPlacement.named(
                 chrome.string(forKey: BrowserChromeAppearancePreference.addressBarPlacementKey))
             ?? BrowserLookAndFeelDefaults.addressBarPlacement
+        libraryButtonLocation =
+            BrowserLibraryButtonLocation.named(chrome.string(forKey: Self.libraryButtonLocationKey))
+            ?? BrowserLookAndFeelDefaults.libraryButtonLocation
         sidebarRevealWidth =
             chrome.object(forKey: Self.sidebarRevealWidthKey) as? Double
             ?? Double(BrowserCollapsedSidebarRevealMetrics.pointer.width)

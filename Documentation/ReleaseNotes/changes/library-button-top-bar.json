@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "library-button-top-bar",
+      "category": "new",
+      "message": "Appearance › More Customization › Sidebar can move the Library button into the top bar beside the sidebar toggle, where its downloads list opens downward and the Space switcher spans the sidebar's full width.",
+      "platforms": [
+        "mac"
+      ]
+    },
+    {
       "id": "sidebar-toggle-centered-on-window-buttons",
       "category": "fixed",
       "message": "The sidebar toggle and the navigation buttons beside it line up with the center of the window's close, minimize and zoom buttons.",
