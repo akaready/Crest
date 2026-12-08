@@ -13,6 +13,7 @@ enum BrowserLookAndFeelDefaults {
     static let sidebarOnRight = false
     static let addressBarPlacement = BrowserAddressBarPlacement.standard
     static let libraryButtonLocation = BrowserLibraryButtonLocation.standard
+    static let showsSidebarButton = true
     static let surfaceMaterial = CrestSurfaceMaterial.standard
     static let surfaceTone = CrestSurfaceTone.standard
     static let cornerRadius: Double = 10

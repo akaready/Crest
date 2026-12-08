@@ -87,10 +87,10 @@ struct SidebarChrome<LibraryButton: View>: View {
                 pages: pages, browser: context.browser, showHistory: context.chromeActions.presentHistory),
             capabilities: context.capabilities,
             accessories: BrowserSidebarNavigationStripAccessories(
-                leading: true, leadingCount: showsLibraryButton ? 2 : 1, trailing: false),
+                leading: leadingControlCount > 0, leadingCount: max(1, leadingControlCount), trailing: false),
             leadingAccessory: {
                 HStack(spacing: context.capabilities.navigationControlMetrics.controlSpacing) {
-                    sidebarToggle
+                    if showsSidebarButton { sidebarToggle }
                     if showsLibraryButton { libraryButton }
                 }
             }
@@ -178,7 +178,7 @@ struct SidebarChrome<LibraryButton: View>: View {
     private func accessoryStrip(sidebarOnRight: Bool) -> some View {
         let metrics = context.capabilities.navigationControlMetrics
         return HStack(spacing: metrics.controlSpacing) {
-            if isDocked { sidebarToggle }
+            if isDocked, showsSidebarButton { sidebarToggle }
             if showsLibraryButton { libraryButton }
             Spacer(minLength: 0)
         }
@@ -190,6 +190,15 @@ struct SidebarChrome<LibraryButton: View>: View {
         .frame(height: BrowserChromeLayout.sidebarTitlebarHeight)
         .background { BrowserWindowTitleBarSurface() }
         .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
+    }
+
+    private var showsSidebarButton: Bool {
+        appearance.showsSidebarButton
+    }
+
+    /// How many controls the strip's leading accessory holds.
+    private var leadingControlCount: Int {
+        (showsSidebarButton ? 1 : 0) + (showsLibraryButton ? 1 : 0)
     }
 
     /// Whether the device keeps the Library button in the top bar.

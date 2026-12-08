@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Where the sidebar shows the Library button. The choice is this device's, for
-/// every Space and window.
+/// Where the sidebar shows the Library button, and whether it shows the button
+/// that hides the sidebar. The choices are this device's, for every Space and
+/// window.
 struct BrowserPlatformLibraryButtonSettingsSection: View {
     // MARK: - Variables
 
@@ -10,8 +11,16 @@ struct BrowserPlatformLibraryButtonSettingsSection: View {
     var body: some View {
         let location = CrestSettingValue(
             $appearance.libraryButtonLocation, default: BrowserLookAndFeelDefaults.libraryButtonLocation)
+        let showsButton = CrestSettingValue(
+            $appearance.showsSidebarButton, default: BrowserLookAndFeelDefaults.showsSidebarButton)
+        let showsButtonSetting = showsButton.resettable("Show sidebar button")
         let locationSetting = location.resettable("Library button location")
-        CrestSettingsGroup("Sidebar", settings: [locationSetting]) {
+        CrestSettingsGroup("Sidebar", settings: [showsButtonSetting, locationSetting]) {
+            CrestSettingRow("Show sidebar button", setting: showsButtonSetting) {
+                Toggle("Show sidebar button", isOn: showsButton.binding)
+                    .labelsHidden()
+                    .accessibilityIdentifier("shows-sidebar-button")
+            }
             CrestSettingRow("Library button location", setting: locationSetting) {
                 Picker("Library button location", selection: location.binding) {
                     ForEach(BrowserLibraryButtonLocation.all) { candidate in
