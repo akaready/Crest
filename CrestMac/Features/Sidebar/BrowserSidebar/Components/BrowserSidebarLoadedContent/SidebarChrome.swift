@@ -34,9 +34,6 @@ struct SidebarChrome<LibraryButton: View>: View {
     @Environment(\.spacePagerPresentation) private var pagerPresentation
     @Bindable private var appearance = BrowserDeviceAppearanceStore.shared
     @State private var heading = SpacePagerHeading()
-    /// How far down the strip's controls move to stand on the line through the
-    /// window's own buttons' centers, or up when negative.
-    @State private var windowControlsOffset: CGFloat = 0
 
     var body: some View {
         if let space = selectedSpace {
@@ -79,13 +76,16 @@ struct SidebarChrome<LibraryButton: View>: View {
     }
 
     /// The navigation strip beside the window's buttons, and the address field
-    /// under it while no list takes its place.
+    /// under it while no list takes its place. The buttons stand at the
+    /// strip's leading end on either side of the window, since they cross
+    /// over with a sidebar on the right.
     @ViewBuilder
     private func navigationAndAddress(_ space: SpaceModel) -> some View {
         BrowserSidebarNavigationControls(
             port: BrowserSidebarNavigationPort(
                 pages: pages, browser: context.browser, showHistory: context.chromeActions.presentHistory),
             capabilities: context.capabilities,
+            besideWindowControls: true,
             accessories: BrowserSidebarNavigationStripAccessories(
                 leading: leadingControlCount > 0, leadingCount: max(1, leadingControlCount), trailing: false),
             leadingAccessory: {
@@ -95,13 +95,12 @@ struct SidebarChrome<LibraryButton: View>: View {
                 }
             }
         )
-        .offset(y: windowControlsOffset)
+        .modifier(BrowserWindowControlsCenterLine(bandCenterY: stripCenterY))
         .background {
             // Only the empty navigation-strip background acts as the
             // title bar. Controls and tab gestures keep their input.
             BrowserWindowTitleBarSurface()
         }
-        .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
 
         // The Library's search takes the address field's place, as tall as
         // it, so the pages under it keep their place while they slide.
@@ -179,17 +178,25 @@ struct SidebarChrome<LibraryButton: View>: View {
         let metrics = context.capabilities.navigationControlMetrics
         return HStack(spacing: metrics.controlSpacing) {
             if isDocked, showsSidebarButton { sidebarToggle }
-            if showsLibraryButton { libraryButton }
+            if isDocked, showsLibraryButton { libraryButton }
             Spacer(minLength: 0)
         }
         .padding(.leading, metrics.leadingAccessoryStart(besideWindowControls: !sidebarOnRight))
         .labelStyle(.iconOnly)
         .buttonStyle(CrestChromeButtonStyle(controlSize: metrics.controlSize))
         .padding(.trailing, metrics.trailingInset)
-        .offset(y: windowControlsOffset)
         .frame(height: BrowserChromeLayout.sidebarTitlebarHeight)
+        .modifier(BrowserWindowControlsCenterLine(bandCenterY: stripCenterY))
         .background { BrowserWindowTitleBarSurface() }
-        .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
+    }
+
+    /// How far below the top of the sidebar the strip centres its controls,
+    /// where the window's buttons stand at AppKit's own height: along the top
+    /// of the docked sidebar. A floating card carries the window's buttons as
+    /// far down as it hangs, so the strip keeps its place on the card. The
+    /// strip under a bar on top holds the toggle only while docked.
+    private var stripCenterY: CGFloat {
+        BrowserChromeLayout.sidebarTitlebarHeight / 2
     }
 
     private var showsSidebarButton: Bool {
