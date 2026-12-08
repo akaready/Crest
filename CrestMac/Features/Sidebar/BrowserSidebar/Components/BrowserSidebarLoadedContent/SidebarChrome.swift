@@ -31,6 +31,9 @@ struct SidebarChrome: View {
     @Environment(\.spacePagerPresentation) private var pagerPresentation
     @Bindable private var appearance = BrowserDeviceAppearanceStore.shared
     @State private var heading = SpacePagerHeading()
+    /// How far down the strip's controls move to stand on the line through the
+    /// window's own buttons' centers, or up when negative.
+    @State private var windowControlsOffset: CGFloat = 0
 
     var body: some View {
         if let space = selectedSpace {
@@ -83,11 +86,13 @@ struct SidebarChrome: View {
             accessories: BrowserSidebarNavigationStripAccessories(leading: true, trailing: false),
             leadingAccessory: { sidebarToggle }
         )
+        .offset(y: windowControlsOffset)
         .background {
             // Only the empty navigation-strip background acts as the
             // title bar. Controls and tab gestures keep their input.
             BrowserWindowTitleBarSurface()
         }
+        .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
 
         // The Library's search takes the address field's place, as tall as
         // it, so the pages under it keep their place while they slide.
@@ -173,8 +178,10 @@ struct SidebarChrome: View {
         .labelStyle(.iconOnly)
         .buttonStyle(CrestChromeButtonStyle(controlSize: metrics.controlSize))
         .padding(.trailing, metrics.trailingInset)
+        .offset(y: windowControlsOffset)
         .frame(height: BrowserChromeLayout.sidebarTitlebarHeight)
         .background { BrowserWindowTitleBarSurface() }
+        .background { BrowserWindowControlsCenterReader(offset: $windowControlsOffset) }
     }
 
     /// Hides the sidebar, or docks one floating over the page.
